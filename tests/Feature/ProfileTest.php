@@ -43,6 +43,35 @@ class ProfileTest extends TestCase
         $this->assertNull($user->email_verified_at);
     }
 
+    public function test_each_role_can_access_and_update_account_information(): void
+    {
+        foreach (['admin', 'agent', 'client', 'customer'] as $role) {
+            $user = User::factory()->create([
+                'role' => $role,
+                'email' => "{$role}@example.com",
+            ]);
+
+            $this->actingAs($user)
+                ->get('/profile')
+                ->assertOk()
+                ->assertSee('Account Settings')
+                ->assertSee('Account');
+
+            $this->actingAs($user)
+                ->patch('/profile', [
+                    'name' => ucfirst($role) . ' Account',
+                    'email' => "updated-{$role}@example.com",
+                ])
+                ->assertSessionHasNoErrors()
+                ->assertRedirect('/profile');
+
+            $user->refresh();
+
+            $this->assertSame(ucfirst($role) . ' Account', $user->name);
+            $this->assertSame("updated-{$role}@example.com", $user->email);
+        }
+    }
+
     public function test_email_verification_status_is_unchanged_when_the_email_address_is_unchanged(): void
     {
         $user = User::factory()->create();

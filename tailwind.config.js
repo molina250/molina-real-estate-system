@@ -10,7 +10,19 @@ export default {
     ],
 
     theme: {
-        extend: {
+            extend: {
+                colors: {
+                    gold: {
+                        50: '#fef7ee',
+                        500: '#C5A880',
+                        600: '#B89471',
+                        700: '#A88C65'
+                    },
+                    'gold-dark': '#A88C65'
+                },
+                fontFamily: {
+                    sans: ['Figtree', ...defaultTheme.fontFamily.sans],
+                },
             fontFamily: {
                 sans: ['Figtree', ...defaultTheme.fontFamily.sans],
             },

@@ -6,24 +6,20 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('properties', function (Blueprint $table) {
             $table->id();
-            $table->string('title');
+            $table->string('name'); // The missing column
             $table->text('description');
+            $table->enum('type', ['house', 'condo']);
+            $table->enum('status', ['available', 'reserved', 'sold'])->default('available');
             $table->decimal('price', 15, 2);
-            $table->string('status')->default('Available'); // Available or Sold
+            $table->string('thumbnail');
             $table->timestamps();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('properties');

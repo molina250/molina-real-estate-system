@@ -7,58 +7,26 @@ use Illuminate\Http\Request;
 
 class PropertyController extends Controller
 {
-    // READ: Everyone can view the list
+    /**
+     * Display the public catalog of luxury properties for Clients.
+     */
     public function index()
     {
-        $properties = Property::all();
-        return view('properties.index', compact('properties'));
-    }
-
-    // CREATE: Show form (Admin Only)
-    public function create()
-    {
-        if(auth()->user()->role !== 'admin') abort(403, 'Unauthorized action.');
-        return view('properties.create');
-    }
-
-    // CREATE: Save to database (Admin Only)
-    public function store(Request $request)
-    {
-        if(auth()->user()->role !== 'admin') abort(403);
+        // Fetch properties that are available, newest first
+        $properties = Property::where('status', '!=', 'sold')->latest()->get();
         
-        $request->validate([
-            'title' => 'required|string|max:255',
-            'description' => 'required|string',
-            'price' => 'required|numeric',
-            'status' => 'required|string'
-        ]);
-
-        Property::create($request->all());
-        return redirect()->route('properties.index')->with('success', 'Property Added!');
+        // This explicitly points to the public properties.blade.php file
+        return view('properties', compact('properties'));
     }
 
-    // UPDATE: Show edit form (Admin Only)
-    public function edit(Property $property)
+    /**
+     * Display a single property's details.
+     */
+    public function show(Property $property)
     {
-        if(auth()->user()->role !== 'admin') abort(403);
-        return view('properties.edit', compact('property'));
-    }
-
-    // UPDATE: Save changes (Admin Only)
-    public function update(Request $request, Property $property)
-    {
-        if(auth()->user()->role !== 'admin') abort(403);
-
-        $property->update($request->all());
-        return redirect()->route('properties.index')->with('success', 'Property Updated!');
-    }
-
-    // DELETE: Remove record (Admin Only)
-    public function destroy(Property $property)
-    {
-        if(auth()->user()->role !== 'admin') abort(403);
+        // Load the gallery images so the client can see the interior shots
+        $property->load('images');
         
-        $property->delete();
-        return redirect()->route('properties.index')->with('success', 'Property Deleted!');
+        return view('properties.show', compact('property'));
     }
 }
